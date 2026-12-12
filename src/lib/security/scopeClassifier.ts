@@ -83,7 +83,12 @@ const OFF_TOPIC_SIGNALS: RegExp[] = [
   /\bhomework\b/i,
 ];
 
-export function classifyScope(cleanText: string): ScopeClassification {
+// Ways a visitor refers to the profile owner or their work without naming a topic.
+const SUBJECT_REFERENCE =
+  /\b(he|him|his|you|your|candidate|trinadh|velora|facegate|talentsmart|innomatics|python|sql|fastapi|langchain|mcp|machine\s+learning|generative\s+ai|computer\s+vision)\b/i;
+const FOLLOW_UP = /^\s*(and|also|what about|how about|tell me more|more|why|which|when|where)\b|\b(it|that|this|those|these)\b/i;
+
+export function classifyScope(cleanText: string, hasHistory = false): ScopeClassification {
   const topics = new Set<ProfileTopic>();
 
   for (const topic of PROFILE_TOPICS) {
@@ -101,7 +106,10 @@ export function classifyScope(cleanText: string): ScopeClassification {
 
   // Only mark confidently off-topic when there's an explicit off-topic
   // signal AND nothing at all ties the message back to the portfolio.
-  const confidentlyOffTopic = hasOffTopicSignal && !hasAnyPortfolioSignal;
+  // Default deny: a message needs some tie to the portfolio to reach a provider.
+  const isFollowUp = hasHistory && cleanText.length <= 120 && FOLLOW_UP.test(cleanText);
+  const isTied = hasAnyPortfolioSignal || (!hasOffTopicSignal && (SUBJECT_REFERENCE.test(cleanText) || isFollowUp));
+  const confidentlyOffTopic = !isTied;
 
   return {
     inScope: !confidentlyOffTopic,

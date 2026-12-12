@@ -81,7 +81,7 @@ OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 
 # Fallback AI Provider (Google Gemini)
 GEMINI_API_KEY=your-gemini-api-key-here
-GEMINI_MODEL=gemini-1.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta
 
 # Request timeout & rate limiting

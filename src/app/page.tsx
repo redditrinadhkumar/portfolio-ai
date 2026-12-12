@@ -315,8 +315,8 @@ export default function HomePage() {
                   from RAG pipelines and LangGraph agents to computer vision and data analysis.
                 </p>
                 <p>
-                  Currently interning at <span className="text-neon">TalentSmart Soft Solutions</span> as a Gen AI Intern,
-                  I&apos;ve had hands-on experience with LangChain, FastAPI, OpenRouter LLM APIs,
+                  Currently a Software Engineer Trainee at <span className="text-neon">TalentSmart Soft Solutions</span>, where I previously
+                  interned in Gen AI. I&apos;ve had hands-on experience with LangChain, FastAPI, OpenRouter LLM APIs,
                   and the full data science stack.
                 </p>
                 <p>
@@ -522,7 +522,7 @@ export default function HomePage() {
             <div className="reveal">
               <SectionHeading eyebrow="Contact" title="Let's connect" />
               <p className="text-moon mb-10 max-w-lg">
-                Open to internships, collaborations, and full-time AI/ML roles.
+                Open to collaborations and AI/ML opportunities.
                 Send a message below or reach out directly.
               </p>
             </div>

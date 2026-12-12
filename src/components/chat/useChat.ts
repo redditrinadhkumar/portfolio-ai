@@ -37,7 +37,10 @@ export function useChat() {
       abortRef.current = controller;
 
       try {
-        const historyToSend = messages.slice(-MAX_HISTORY_SENT).map((m) => ({ role: m.role, content: m.content }));
+        const historyToSend = messages
+          .filter((m, i) => m.status !== 'error' && messages[i + 1]?.status !== 'error')
+          .slice(-MAX_HISTORY_SENT)
+          .map((m) => ({ role: m.role, content: m.content.slice(0, 1200) }));
 
         const res = await fetch('/api/chat', {
           method: 'POST',

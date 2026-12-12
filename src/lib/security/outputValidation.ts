@@ -1,3 +1,5 @@
+import { profile } from '../profile/data';
+
 /**
  * LAYER 11/12 — OUTPUT VALIDATION & MARKDOWN/HTML SANITIZATION
  * -----------------------------------------------------------------
@@ -16,6 +18,11 @@
  */
 
 export const MAX_OUTPUT_CHARS = 4000;
+
+// Contact details and links must exist in the trusted profile; anything else is invented or injected.
+const APPROVED = JSON.stringify(profile).toLowerCase();
+const CONTACT_LIKE = /https?:\/\/[^\s)\]>"']+|mailto:[^\s)\]]+|[\w.+-]+@[\w-]+\.[\w.]+|\+\d[\d\s-]{8,}\d/gi;
+const isApproved = (v: string) => APPROVED.includes(v.toLowerCase().replace(/^mailto:/, '').replace(/[.,;:/*_]+$/, ''));
 
 const SCRIPT_OR_TAG_REGEX = /<\s*(script|style|iframe|object|embed|link|meta)[^>]*>/gi;
 const ANY_HTML_TAG_REGEX = /<[^>]+>/g;
@@ -60,6 +67,12 @@ export function validateAndSanitizeOutput(rawText: string): OutputValidationResu
 
   if (DANGEROUS_URI_SCHEME_REGEX.test(text)) {
     text = text.replace(DANGEROUS_URI_SCHEME_REGEX, 'blocked:');
+    wasModified = true;
+  }
+
+  const grounded = text.replace(CONTACT_LIKE, (v) => (isApproved(v) ? v : '[not in profile]'));
+  if (grounded !== text) {
+    text = grounded;
     wasModified = true;
   }
 

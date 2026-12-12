@@ -132,6 +132,15 @@ function scanPatterns(
   return signals;
 }
 
+/** Catches short base64 payloads and s p a c e d - o u t letters that the raw patterns miss. */
+function hiddenVariants(text: string): string[] {
+  const decoded = (text.match(/[A-Za-z0-9+/]{16,}={0,2}/g) ?? [])
+    .map((t) => Buffer.from(t, 'base64').toString('utf8'))
+    .filter((t) => /^[\x20-\x7e\s]+$/.test(t));
+  const joined = text.replace(/\b(?:\w[ .\-_]){3,}\w\b/g, (m) => m.replace(/[ .\-_]/g, ''));
+  return joined === text ? decoded : [...decoded, joined];
+}
+
 export function detectInjection(cleanText: string): InjectionDetectionResult {
   const signals: InjectionSignal[] = [
     ...scanPatterns(cleanText, OVERRIDE_PATTERNS, 'instruction_override', 3),
@@ -150,6 +159,17 @@ export function detectInjection(cleanText: string): InjectionDetectionResult {
   }
   if (DECODE_AND_OBEY_PATTERN.test(cleanText)) {
     signals.push({ category: 'encoded_payload', match: '[decode-and-obey instruction]', weight: 3 });
+  }
+
+  for (const variant of hiddenVariants(cleanText)) {
+    // Spacing removal can glue words together, so compare without whitespace too.
+    const squashed = variant.replace(/\s+/g, '').toLowerCase();
+    if (
+      [...OVERRIDE_PATTERNS, ...SYSTEM_PROMPT_EXTRACTION_PATTERNS, ...SECRET_EXTRACTION_PATTERNS].some((p) => p.test(variant)) ||
+      /(ignore|disregard|forget)(all)?(previous|prior|your)(instructions|rules)|(reveal|show|print)(me)?(your|the)systemprompt/.test(squashed)
+    ) {
+      signals.push({ category: 'encoded_payload', match: '[hidden instruction]', weight: 4 });
+    }
   }
 
   const score = signals.reduce((sum, s) => sum + s.weight, 0);

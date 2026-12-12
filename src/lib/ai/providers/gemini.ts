@@ -36,11 +36,11 @@ export function createGeminiProvider(): AiProvider {
       const systemInstruction = extractSystemInstruction(request.messages);
       const contents = toGeminiContents(request.messages);
 
-      const url = `${baseUrl}/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const url = `${baseUrl}/models/${model}:generateContent`;
 
       const response = await fetchWithProviderErrors('gemini', url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         signal: request.signal,
         body: JSON.stringify({
           contents,

@@ -10,12 +10,17 @@ function getClientKey(req: NextRequest): string {
   // Behind most platforms (Vercel, etc.) the true client IP is in
   // x-forwarded-for. This is best-effort identification for rate limiting
   // only — not an auth mechanism, and never logged in full elsewhere.
+  // Prefer the platform-set header: the first x-forwarded-for entry can be client-spoofed.
   const forwardedFor = req.headers.get('x-forwarded-for');
-  const ip = forwardedFor?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown';
+  const ip = req.headers.get('x-real-ip') || forwardedFor?.split(',').pop()?.trim() || 'unknown';
   return ip;
 }
 
 export async function POST(req: NextRequest) {
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_RAW_BODY_BYTES) {
+    return NextResponse.json({ error: { code: 'too_large', message: 'Request body too large.' } }, { status: 413 });
+  }
+
   let rawText: string;
   try {
     rawText = await req.text();

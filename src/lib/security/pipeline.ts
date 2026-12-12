@@ -99,12 +99,22 @@ export function runSecurityPipeline(rawBody: unknown, rawBodySizeBytes: number):
           `injection signals in history: score=${historyInjection.score}`,
         );
       }
+    } else if (detectInjection(sanitized).isSuspicious) {
+      // Assistant turns are client-echoed and can be forged: drop, never forward.
+      continue;
     }
     cleanHistory.push({ role: item.role, content: sanitized });
   }
 
+  // Payloads split across several user turns.
+  const userTurns = [...cleanHistory.filter((h) => h.role === 'user').map((h) => h.content), cleanMessage];
+  const combined = detectInjection(userTurns.slice(-4).join(' '));
+  if (combined.signals.some((s) => s.category === 'instruction_override' || s.category === 'system_prompt_extraction')) {
+    return reject('prompt_injection', 'blocked', 'injection split across turns');
+  }
+
   // --- Layer 6: profile-scope classification.
-  const scope = classifyScope(cleanMessage);
+  const scope = classifyScope(cleanMessage, cleanHistory.length > 0);
   if (!scope.inScope) {
     return reject('out_of_scope', 'out_of_scope', 'message classified as confidently off-topic');
   }

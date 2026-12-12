@@ -41,7 +41,7 @@ export const serverConfig = {
     get apiKey() {
       return requireEnv('GEMINI_API_KEY');
     },
-    model: optionalEnv('GEMINI_MODEL', 'gemini-1.5-flash'),
+    model: optionalEnv('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
     baseUrl: optionalEnv('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
   },
   requestTimeoutMs: optionalIntEnv('AI_REQUEST_TIMEOUT_MS', 15_000),

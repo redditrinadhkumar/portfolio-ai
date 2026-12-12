@@ -30,7 +30,7 @@ const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Trinadh Kumar Reddi',
-  jobTitle: 'Aspiring AI/ML Engineer',
+  jobTitle: 'Software Engineer Trainee',
   description: profile.summary,
   url: siteUrl,
   sameAs: [

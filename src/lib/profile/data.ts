@@ -42,12 +42,18 @@ export const profile: Profile = {
 
   experience: [
     {
+      role: 'Software Engineer Trainee',
+      organization: 'TalentSmart Soft Solutions Pvt. Ltd.',
+      period: 'Dec 2026 – Present',
+      highlights: ['Working as a Software Engineer Trainee since December 2026.'],
+    },
+    {
       role: 'Gen AI Intern',
       organization: 'TalentSmart Soft Solutions Pvt. Ltd.',
       employmentType: 'Paid',
-      period: 'May 2026 – Present',
+      period: 'May 2026 – Nov 2026',
       highlights: [
-        'Working as a Generative AI Intern, building and contributing to Gen AI-powered solutions and applications.',
+        'Worked as a Generative AI Intern, building and contributing to Gen AI-powered solutions and applications.',
       ],
     },
     {
